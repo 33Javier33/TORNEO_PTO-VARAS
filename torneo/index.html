@@ -288,8 +288,17 @@
         let prizeInterval;
         let countdownInterval = null;
         
-        function getTournamentType() { return localStorage.getItem('selectedTournament') || 'ruleta'; }
-        function getClients() { return JSON.parse(localStorage.getItem(`clientes_${getTournamentType()}`) || '[]'); }
+        // Lo que llega de la nube se guarda en memoria (y en su propia clave), nunca encima
+        // de la planilla que puede estar abierta en este mismo navegador.
+        let datosNube = null;
+        function leerDato(clave) {
+            if (datosNube && clave in datosNube) return datosNube[clave];
+            return localStorage.getItem(clave);
+        }
+        function planillaConCambiosSinSubir() { return !!localStorage.getItem('sync_pendiente'); }
+
+        function getTournamentType() { return leerDato('selectedTournament') || 'ruleta'; }
+        function getClients() { return JSON.parse(leerDato(`clientes_${getTournamentType()}`) || '[]'); }
         function formatNumber(num) { return Number(num || 0).toLocaleString('es-CL'); }
         const GITHUB_FICHAS = 'https://raw.githubusercontent.com/33Javier33/TORNEO_PTO-VARAS/main/fichas/';
 
@@ -311,7 +320,7 @@
                 chipCard.classList.remove('hidden');
                 if (chipRackLabel) chipRackLabel.classList.remove('hidden');
                 rack.innerHTML = '';
-                const chips = JSON.parse(localStorage.getItem('tournament_chips') || '[]');
+                const chips = JSON.parse(leerDato('tournament_chips') || '[]');
                 if (chips.length === 0) {
                     rack.innerHTML = `<p class="text-sm text-on-surface-variant mt-2 font-label">No hay fichas definidas.</p>`;
                 } else {
@@ -376,7 +385,7 @@
         }
 
         function updateActiveView() {
-            const viewState = localStorage.getItem('tournament_view_state') || 'classification';
+            const viewState = leerDato('tournament_view_state') || 'classification';
             
             document.getElementById('classificationView').style.display = 'none';
             document.getElementById('finalView').style.display = 'none';
@@ -412,8 +421,8 @@
         }
         
         function updatePrizeCard() {
-            const prizes = JSON.parse(localStorage.getItem('tournamentPrizes') || '{}');
-            const prizePool = parseInt(localStorage.getItem('prizePool') || '0');
+            const prizes = JSON.parse(leerDato('tournamentPrizes') || '{}');
+            const prizePool = parseInt(leerDato('prizePool') || '0');
             const contentEl = document.getElementById('prize-card-content');
             if (!contentEl) return;
             const views = [
@@ -457,14 +466,14 @@
             const tournament = TOURNAMENTS[tournamentType];
             if (!tournament) return [];
             if (tournament.type === 'roulette') {
-                const ballCount = parseInt(localStorage.getItem('rouletteBallCount') || '3');
+                const ballCount = parseInt(leerDato('rouletteBallCount') || '3');
                 return Array.from({ length: ballCount }, (_, i) => `Bolita ${i + 1}`);
             }
             return tournament.rounds;
         }
 
         function getTournamentDate() {
-            const dateStr = localStorage.getItem('tournamentDate');
+            const dateStr = leerDato('tournamentDate');
             if (!dateStr) return 'Fecha no definida';
             const [year, month, day] = dateStr.split('-');
             const date = new Date(year, month - 1, day);
@@ -546,7 +555,7 @@
 
         function renderFinalTable() {
             const tournamentType = getTournamentType();
-            const finalists = JSON.parse(localStorage.getItem(`finalistas_${tournamentType}`) || '[]');
+            const finalists = JSON.parse(leerDato(`finalistas_${tournamentType}`) || '[]');
             const rounds = getTournamentRounds(tournamentType);
             const tableHeader = document.getElementById('finalTableHeader');
             let headerHTML = '<tr><th class="w-16">Lugar</th><th>Finalista</th>';
@@ -580,8 +589,8 @@
 
         function renderWinnersPodium() {
             const tournamentType = getTournamentType();
-            const finalists = JSON.parse(localStorage.getItem(`finalistas_${tournamentType}`) || '[]');
-            const prizes = JSON.parse(localStorage.getItem('tournamentPrizes') || '{}');
+            const finalists = JSON.parse(leerDato(`finalistas_${tournamentType}`) || '[]');
+            const prizes = JSON.parse(leerDato('tournamentPrizes') || '{}');
             const sortedWinners = finalists.map(f => ({ ...f, totalScore: calculateTotal(f, tournamentType) })).sort((a, b) => b.totalScore - a.totalScore);
             const podiumContainer = document.getElementById('winnersPodium');
             podiumContainer.innerHTML = '';
@@ -615,7 +624,7 @@
         function renderLimitsInChipCard() {
             const tournamentType = getTournamentType();
             const tournament = TOURNAMENTS[tournamentType];
-            const limits = JSON.parse(localStorage.getItem('gameLimits') || '{}');
+            const limits = JSON.parse(leerDato('gameLimits') || '{}');
             const limitsContent = document.getElementById('chip-card-limits-content');
             if (!limitsContent || !tournament) return;
             let min, max;
@@ -635,8 +644,8 @@
         }
         
         function updateSummaryCard() {
-            const prizePool = localStorage.getItem('prizePool') || '0';
-            const endTimeString = localStorage.getItem('registrationEndTime') || '';
+            const prizePool = leerDato('prizePool') || '0';
+            const endTimeString = leerDato('registrationEndTime') || '';
             const allEntries = getClients().filter(c => !c.isTableBreak);
             const uniquePlayers = new Set(allEntries.map(c => c.rut));
             const summaryCard = document.getElementById('summary-card');
@@ -647,7 +656,7 @@
         }
 
         function getTournamentDateObj() {
-            const dateStr = localStorage.getItem('tournamentDate');
+            const dateStr = leerDato('tournamentDate');
             if (dateStr) {
                 const [y, m, d] = dateStr.split('-');
                 return { year: parseInt(y), month: parseInt(m) - 1, day: parseInt(d) };
@@ -656,7 +665,7 @@
         }
 
         function updateCountdownDisplay() {
-            const endTimeString = localStorage.getItem('registrationEndTime');
+            const endTimeString = leerDato('registrationEndTime');
             if (!endTimeString) return;
             const [hours, minutes] = endTimeString.split(':');
             const { year, month, day } = getTournamentDateObj();
@@ -674,7 +683,7 @@
         function checkRegistrationStatus() {
             const endTimeDisplay = document.getElementById('endTimeDisplay');
             const warningMessage = document.getElementById('warningMessage');
-            const endTimeString = localStorage.getItem('registrationEndTime');
+            const endTimeString = leerDato('registrationEndTime');
 
             // La card siempre es visible — solo cambia su contenido
             if (!endTimeString) {
@@ -748,6 +757,7 @@
 
         async function pantallaDoPull() {
             try {
+                if (planillaConCambiosSinSubir()) { setPantallaIndicador('pull', 'Planilla subiendo...'); return; }
                 setPantallaIndicador('pull', 'Recibiendo...');
                 var url = PANTALLA_GAS_URL + '?action=syncPull&nocache=' + Date.now();
                 var resp = await fetch(url, {redirect:'follow', cache:'no-cache'});
@@ -761,28 +771,31 @@
                     setPantallaIndicador('ok', d.timestamp.slice(11,16));
                     return;
                 }
+                if (planillaConCambiosSinSubir()) return; // lo local es más nuevo que lo recién bajado
                 pantallaSyncTS = d.timestamp;
                 var s = d.state;
                 if (!s || !s.tournamentType) return;
                 var tid = s.tournamentType;
-                var raw = Storage.prototype.setItem;
-                raw.call(localStorage, 'selectedTournament',   tid);
-                raw.call(localStorage, 'tournamentDate',       s.date||'');
-                raw.call(localStorage, 'tournamentDirector',   s.director||'');
-                raw.call(localStorage, 'registrationEndTime',  s.endTime||'');
-                raw.call(localStorage, 'prizePool',            s.prizePool||'0');
-                raw.call(localStorage, 'tournamentPrizes',     JSON.stringify(s.prizes||{}));
-                raw.call(localStorage, 'gameLimits',           JSON.stringify(s.limits||{}));
-                raw.call(localStorage, 'rouletteBallCount',    s.rouletteBallCount||'3');
-                if (s.chips)     raw.call(localStorage, 'tournament_chips',   JSON.stringify(s.chips));
-                if (s.clients)   raw.call(localStorage, 'clientes_'+tid,      JSON.stringify(s.clients));
-                if (s.finalists) raw.call(localStorage, 'finalistas_'+tid,    JSON.stringify(s.finalists));
+                var nube = {};
+                nube['selectedTournament'] = tid;
+                nube['tournamentDate'] = s.date||'';
+                nube['tournamentDirector'] = s.director||'';
+                nube['registrationEndTime'] = s.endTime||'';
+                nube['prizePool'] = s.prizePool||'0';
+                nube['tournamentPrizes'] = JSON.stringify(s.prizes||{});
+                nube['gameLimits'] = JSON.stringify(s.limits||{});
+                nube['rouletteBallCount'] = s.rouletteBallCount||'3';
+                if (s.chips)     nube['tournament_chips'] = JSON.stringify(s.chips);
+                if (s.clients)   nube['clientes_'+tid] = JSON.stringify(s.clients);
+                if (s.finalists) nube['finalistas_'+tid] = JSON.stringify(s.finalists);
                 
                 if (s.tournamentViewState) {
-                    raw.call(localStorage, 'tournament_view_state', s.tournamentViewState);
+                    nube['tournament_view_state'] = s.tournamentViewState;
                 } else if (s.viewState) {
-                    raw.call(localStorage, 'tournament_view_state', s.viewState);
+                    nube['tournament_view_state'] = s.viewState;
                 }
+                datosNube = nube;
+                try { localStorage.setItem('pantalla_estado', JSON.stringify(nube)); } catch(x) {}
 
                 updateHeaderInfo();
                 updateActiveView();
@@ -797,6 +810,10 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            // Equipo dedicado a la pantalla (sin planilla): parte con lo último recibido
+            if (['supervisor','operador','lectura'].indexOf(localStorage.getItem('syncRole')) < 0) {
+                try { datosNube = JSON.parse(localStorage.getItem('pantalla_estado') || 'null'); } catch(x) {}
+            }
             updateActiveView();
             updateClock();
             updatePrizeCard();
@@ -815,8 +832,12 @@
             }, 1200);
 
             window.addEventListener('storage', (event) => {
-                if (event.key === 'fullscreen_command') goFullscreen();
-                else updateActiveView();
+                if (event.key === 'fullscreen_command') { goFullscreen(); return; }
+                if (event.key && (event.key.indexOf('sync_') === 0 || event.key === 'pantalla_estado')) return;
+                // La planilla de este navegador cambió: mostrar eso de inmediato
+                datosNube = null;
+                pantallaSyncTS = '';
+                updateActiveView();
             });
         });
     </script>

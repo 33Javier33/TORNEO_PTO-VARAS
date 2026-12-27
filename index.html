@@ -681,7 +681,7 @@
             <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
                 <h1 class="font-headline font-black text-3xl text-red-400 uppercase tracking-tighter">⚡ Mesa Final</h1>
                 <div class="flex gap-2">
-                    <button onclick="showClassificationView()" class="flex items-center gap-1 px-4 py-2 rounded-lg border border-outline-variant/40 text-on-surface-variant hover:border-on-surface-variant text-sm font-label font-bold transition-all">
+                    <button onclick="showClassificationView();onViewChanged()" class="flex items-center gap-1 px-4 py-2 rounded-lg border border-outline-variant/40 text-on-surface-variant hover:border-on-surface-variant text-sm font-label font-bold transition-all">
                         <span class="material-symbols-outlined text-sm">arrow_back</span> Volver a Planilla
                     </button>
                     <button onclick="declareWinners()" class="flex items-center gap-1 px-4 py-2 rounded-lg bg-secondary-fixed-dim text-on-secondary font-headline font-bold text-sm hover:brightness-110 transition-all active:scale-95">
@@ -702,7 +702,7 @@
             <div class="glass-card rounded-xl border border-outline-variant/20 p-5">
                 <div class="mb-4 flex justify-between items-center">
                     <h2 class="font-headline font-bold text-sm uppercase tracking-widest text-on-surface-variant">Podio</h2>
-                    <button onclick="showFinalView()" class="flex items-center gap-1 px-4 py-2 rounded-lg border border-outline-variant/40 text-on-surface-variant hover:border-on-surface-variant text-xs font-label font-bold transition-all">
+                    <button onclick="showFinalView();onViewChanged()" class="flex items-center gap-1 px-4 py-2 rounded-lg border border-outline-variant/40 text-on-surface-variant hover:border-on-surface-variant text-xs font-label font-bold transition-all">
                         <span class="material-symbols-outlined text-sm">arrow_back</span> Volver a Mesa Final
                     </button>
                 </div>
@@ -1029,7 +1029,7 @@
     function openEditModal(e){const t=getClientesTorneo(document.getElementById("tournamentSelector").value)[e];t&&!t.isTableBreak&&(document.getElementById("editIndex").value=e,document.getElementById("editNombre").textContent=`${t.nombre} ${t.apellido}`,document.getElementById("editRut").textContent=t.rut,document.getElementById("editTipoCupon").value=t.cuponSorteo?"sorteo":t.ticketCanje?"canje":"ninguno",document.getElementById("editModal").style.display="flex")}
     function closeEditModal(){document.getElementById("editModal").style.display="none"}
     function saveClientChanges(){const e=document.getElementById("editIndex").value,t=document.getElementById("editTipoCupon").value,o=document.getElementById("tournamentSelector").value;let n=getClientesTorneo(o);n[e]&&!n[e].isTableBreak&&(n[e].cuponSorteo="sorteo"===t,n[e].ticketCanje="canje"===t,saveClientesTorneo(o,n),renderClients(o),initializeSortable(),closeEditModal(),showToast("Cambios guardados.",!0),typeof schedulePush==="function"&&schedulePush({type:"move",description:"Cupón actualizado",by:SYNC_ROLE,at:Date.now()}))}
-    function openColorModal(e,t){chipColorPickerTarget={index:e,type:t};const o=document.getElementById("colorModalPalette");o.innerHTML="";PREDEFINED_COLORS.forEach(c=>{const n=document.createElement("button");n.className="color-swatch-card";n.style.cssText=`background-color:${c.hex};border:3px solid ${c.hex==='#FFFFFF'?'#ccc':'transparent'};border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:72px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;gap:2px;`;n.innerHTML=`<span style="font-size:1.4rem;line-height:1;color:${c.hex==='#FFFFFF'||c.hex==='#FDD835'?'#1e293b':'white'};text-shadow:0 1px 3px rgba(0,0,0,0.4)">${c.symbol}</span><span style="font-size:0.65rem;font-weight:700;color:${c.hex==='#FFFFFF'||c.hex==='#FDD835'?'#1e293b':'white'};text-shadow:0 1px 3px rgba(0,0,0,0.5);letter-spacing:0.03em">${c.name}</span>`;n.onmouseover=()=>{n.style.transform='scale(1.12)';n.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';};n.onmouseout=()=>{n.style.transform='scale(1)';n.style.boxShadow='none';};n.onclick=()=>{if("player"===chipColorPickerTarget.type)updateClientColor(chipColorPickerTarget.index,c.hex);else if("finalist"===chipColorPickerTarget.type)updateFinalistColor(chipColorPickerTarget.index,c.hex);else if("chip"===chipColorPickerTarget.type){let o=getChips();o[chipColorPickerTarget.index].color=c.hex,saveChips(o),renderChipConfig(),showToast("Color de ficha actualizado.",!0)}closeColorModal()};o.appendChild(n)}),document.getElementById("colorModal").style.display="flex"}
+    function openColorModal(e,t){chipColorPickerTarget={index:e,type:t};const o=document.getElementById("colorModalPalette");o.innerHTML="";PREDEFINED_COLORS.forEach(c=>{const n=document.createElement("button");n.className="color-swatch-card";n.style.cssText=`background-color:${c.hex};border:3px solid ${c.hex==='#FFFFFF'?'#ccc':'transparent'};border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:72px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;gap:2px;`;n.innerHTML=`<span style="font-size:1.4rem;line-height:1;color:${c.hex==='#FFFFFF'||c.hex==='#FDD835'?'#1e293b':'white'};text-shadow:0 1px 3px rgba(0,0,0,0.4)">${c.symbol}</span><span style="font-size:0.65rem;font-weight:700;color:${c.hex==='#FFFFFF'||c.hex==='#FDD835'?'#1e293b':'white'};text-shadow:0 1px 3px rgba(0,0,0,0.5);letter-spacing:0.03em">${c.name}</span>`;n.onmouseover=()=>{n.style.transform='scale(1.12)';n.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';};n.onmouseout=()=>{n.style.transform='scale(1)';n.style.boxShadow='none';};n.onclick=()=>{if("player"===chipColorPickerTarget.type)updateClientColor(chipColorPickerTarget.index,c.hex);else if("finalist"===chipColorPickerTarget.type)updateFinalistColor(chipColorPickerTarget.index,c.hex);else if("chip"===chipColorPickerTarget.type){let o=getChips();o[chipColorPickerTarget.index].color=c.hex,saveChips(o),renderChipConfig(),onConfigChanged(),showToast("Color de ficha actualizado.",!0)}closeColorModal()};o.appendChild(n)}),document.getElementById("colorModal").style.display="flex"}
     function closeColorModal(){document.getElementById("colorModal").style.display="none",chipColorPickerTarget=null}
     async function showRutModal(rut) {
         // Deseleccionar todas las filas al abrir modal
@@ -1250,6 +1250,7 @@
                 localStorage.setItem("tournament_view_state","final");
                 closeConfigModal();
                 showFinalView();
+                onViewChanged();
                 return;
             }
         }
@@ -1509,10 +1510,16 @@
     // PERSISTENCIA DE ESTADO Y CARGA INICIAL (PROTEGIDA TOTALMENTE)
     // ══════════════════════════════════════════════════════════════
     document.addEventListener("DOMContentLoaded",()=>{
-        const e=document.getElementById("tournamentSelector");Object.keys(TOURNAMENTS).forEach(t=>e.add(new Option(TOURNAMENTS[t].name,t))),e.value=localStorage.getItem("selectedTournament")||"ruleta",document.getElementById("tournamentDate").value=localStorage.getItem("tournamentDate")||(new Date).toISOString().split("T")[0],document.getElementById("tournamentDirector").value=localStorage.getItem("tournamentDirector")||"";const t=document.getElementById("prizePoolInput");t.value=formatNumberForDisplay(localStorage.getItem("prizePool"));const o=JSON.parse(localStorage.getItem("tournamentPrizes")||"{}");document.getElementById("firstPrize").value=formatNumberForDisplay(o.first),document.getElementById("secondPrize").value=formatNumberForDisplay(o.second),document.getElementById("thirdPrize").value=formatNumberForDisplay(o.third);const n=getGameLimits();document.getElementById("minBetInput").value=formatNumberForDisplay(n.minBet),document.getElementById("maxBetInput").value=formatNumberForDisplay(n.maxBet),document.getElementById("minPlenoInput").value=formatNumberForDisplay(n.minPleno),document.getElementById("maxPlenoInput").value=formatNumberForDisplay(n.maxPleno),document.getElementById("registrationEndTime").value=localStorage.getItem("registrationEndTime")||"",document.getElementById("rouletteBallCount").value=localStorage.getItem("rouletteBallCount")||"3",
+        const e=document.getElementById("tournamentSelector");Object.keys(TOURNAMENTS).forEach(t=>e.add(new Option(TOURNAMENTS[t].name,t))),e.value=localStorage.getItem("selectedTournament")||"ruleta",document.getElementById("tournamentDate").value=localStorage.getItem("tournamentDate")||(new Date).toISOString().split("T")[0],document.getElementById("tournamentDirector").value=localStorage.getItem("tournamentDirector")||"";const t=document.getElementById("prizePoolInput");t.value=formatNumberForDisplay(localStorage.getItem("prizePool"));const o=JSON.parse(localStorage.getItem("tournamentPrizes")||"{}");document.getElementById("firstPrize").value=formatNumberForDisplay(o.first),document.getElementById("secondPrize").value=formatNumberForDisplay(o.second),document.getElementById("thirdPrize").value=formatNumberForDisplay(o.third);const n=getGameLimits();document.getElementById("minBetInput").value=formatNumberForDisplay(n.minBet),document.getElementById("maxBetInput").value=formatNumberForDisplay(n.maxBet),document.getElementById("minPlenoInput").value=formatNumberForDisplay(n.minPleno),document.getElementById("maxPlenoInput").value=formatNumberForDisplay(n.maxPleno),document.getElementById("registrationEndTime").value=localStorage.getItem("registrationEndTime")||"",document.getElementById("rouletteBallCount").value=localStorage.getItem("rouletteBallCount")||"3";
         
-        // REFRESCAR CONFIGURACIÓN
+        // REFRESCAR CONFIGURACIÓN (abrir la página no es una edición: no debe subir nada)
+        const vistaGuardada = localStorage.getItem("tournament_view_state") || "classification";
+        syncAplicando = true;
         changeTournament();
+        syncAplicando = false;
+        localStorage.setItem("tournament_view_state", vistaGuardada);
+        if (!syncLeer('sync_base')) syncGuardar('sync_base', {version:'', historial:[], estado:estadoLocal(), mia:false});
+        syncVersionMostrada = syncLeer('sync_base').version;
         startClosingTimer();
 
         // PERSISTENCIA DE ROL (OPERADOR TAMBIÉN PERSISTE) Y VISTA
@@ -1652,8 +1659,11 @@
     var SYNC_ROLE = localStorage.getItem('syncRole') || 'off'; // LOCALSTORAGE PARA PERSISTENCIA
     var syncPullInterval = null;
     var syncPushTimer = null;
-    var lastPushTime = 0;
-    var lastSyncTimestamp = '';
+    var syncEnCurso = false;
+    var syncRepetir = false;
+    var syncAplicando = false;      // true mientras se escriben datos que no son ediciones del usuario
+    var syncAccion = null;
+    var syncVersionMostrada = null;
     var lastNotifiedTimestamp = '';
     var syncNotifications = [];
 
@@ -1784,7 +1794,7 @@
         localStorage.setItem('syncRole', role); // PERSISTENCIA DEL ROL EN DISCO
         if (syncPullInterval){clearInterval(syncPullInterval);syncPullInterval=null;}
         clearTimeout(syncPushTimer);syncPushTimer=null;
-        lastPushTime=0;lastSyncTimestamp='';lastNotifiedTimestamp='';
+        lastNotifiedTimestamp='';
         applyRoleRestrictions();
         updateSyncButton();
 
@@ -1795,12 +1805,8 @@
         var dbg=document.getElementById('syncDebugPanel');
         if(dbg) dbg.classList.remove('hidden');
 
-        if(role==='supervisor'||role==='operador'){
-            setSyncIndicator('push','Conectando...');
-            schedulePush(null);
-        } else {
-            setSyncIndicator('pull','Esperando...');
-        }
+        // Al conectarse NUNCA se sube la copia local: primero se baja lo que hay en la nube
+        setSyncIndicator('pull','Conectando...');
 
         doPull();
         syncPullInterval=setInterval(doPull, 4000);
@@ -1831,6 +1837,23 @@
 
     function applyRemoteState(s) {
         if(!s||!s.tournamentType) return;
+        // Recordar la casilla de puntaje con el cursor para no cerrar el teclado al refrescar
+        var act=document.activeElement, foco=null;
+        if(act&&act.tagName==='INPUT'&&act.type!=='checkbox'&&act.closest('#clientTable, #finalistTable')){
+            var fila=act.closest('tr');
+            foco={tabla:act.closest('table').id,id:fila.dataset.id,n:fila.sectionRowIndex,c:act.closest('td').cellIndex};
+        }
+        syncAplicando=true;
+        try { _aplicarEstadoEnPantalla(s); } finally { syncAplicando=false; }
+        if(foco){
+            var filas=Array.from(document.querySelectorAll('#'+foco.tabla+' tbody tr'));
+            var f=foco.id?filas.find(function(x){return x.dataset.id===foco.id;}):filas[foco.n];
+            var inp=f&&f.cells[foco.c]&&f.cells[foco.c].querySelector('input');
+            if(inp) inp.focus();
+        }
+    }
+
+    function _aplicarEstadoEnPantalla(s) {
         var tid=s.tournamentType;
         var raw=Storage.prototype.setItem;
         raw.call(localStorage,'selectedTournament',   tid);
@@ -1845,6 +1868,10 @@
         if(s.clients)   raw.call(localStorage,'clientes_'+tid,    JSON.stringify(s.clients));
         if(s.finalists) raw.call(localStorage,'finalistas_'+tid,  JSON.stringify(s.finalists));
 
+        // El cambio de torneo va primero: changeTournament() vuelve a la vista de clasificación
+        var sel=document.getElementById('tournamentSelector');
+        if(sel&&sel.value!==tid){sel.value=tid;changeTournament();}
+
         // Aplicar estado de vista remoto
         if(s.tournamentViewState){
             raw.call(localStorage, "tournament_view_state", s.tournamentViewState);
@@ -1853,8 +1880,6 @@
             else showClassificationView();
         }
 
-        var sel=document.getElementById('tournamentSelector');
-        if(sel&&sel.value!==tid){sel.value=tid;changeTournament();return;}
         renderClients(tid);
 
         if(s.date){
@@ -1870,7 +1895,7 @@
 
         var setF=function(id,val,plain){
             var el=document.getElementById(id);
-            if(!el||val==null)return;
+            if(!el||val==null||el===document.activeElement)return; // no pisar lo que se está escribiendo
             el.value=plain?(val||''):formatNumberForDisplay(val);
         };
         setF('tournamentDate',    s.date,              true);
@@ -1888,75 +1913,316 @@
         setF('maxBetInput',   l.maxBet,   false);
         setF('minPlenoInput', l.minPleno, false);
         setF('maxPlenoInput', l.maxPleno, false);
+        var cm=document.getElementById('configModal');
+        if(cm&&cm.style.display==='flex'&&!cm.querySelector('#chipConfigContainer').contains(document.activeElement)) renderChipConfig();
     }
 
+    // ───────────────────────────────────────────────────────────
+    // SYNC SEGURO: siempre se baja la nube, se COMBINA con lo local y recién
+    // entonces se sube. Un dispositivo que se conecta nunca reemplaza a los demás.
+    //   sync_base      = último estado de la nube que este dispositivo conoce
+    //   sync_previa    = estado de la nube sobre el que se hizo la última subida propia
+    //   sync_pendiente = hay cambios hechos aquí que todavía no se suben
+    // ───────────────────────────────────────────────────────────
+    var SYNC_MAX_CHARS = 45000; // una celda de Sheets admite 50.000 caracteres
+    var SYNC_CAMPOS = ['tournamentType','tournamentViewState','date','director','endTime','prizePool','rouletteBallCount','chips'];
+
+    function syncTexto(x) { // JSON con claves ordenadas, para comparar contenido
+        if (Array.isArray(x)) return '['+x.map(syncTexto).join(',')+']';
+        if (x && typeof x === 'object') return '{'+Object.keys(x).sort().map(function(k){return JSON.stringify(k)+':'+syncTexto(x[k]);}).join(',')+'}';
+        return JSON.stringify(x === undefined ? null : x);
+    }
+    function syncIgual(a, b) { return syncTexto(a) === syncTexto(b); }
+    function syncVacio(x) { return x === undefined || x === null || x === '' || x === false || x === '0' || (typeof x === 'object' && !Object.keys(x).length); }
+
+    function syncLeer(clave) { try { return JSON.parse(localStorage.getItem(clave) || 'null'); } catch(e) { return null; } }
+    function syncGuardar(clave, valor) {
+        try { localStorage.setItem(clave, JSON.stringify(valor)); }
+        catch(e) { syncLog('Memoria del navegador llena','#ef4444'); }
+    }
+    function hayPendiente() { return !!localStorage.getItem('sync_pendiente'); }
+    function marcarPendiente() { localStorage.setItem('sync_pendiente', nuevoIdSync()); }
+    function nuevoIdSync() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+    // Convierte lo que hay en la nube a un formato único: todas las planillas por torneo
+    function normalizarEstado(s) {
+        var planillas = {};
+        var otras = s.otrasPlanillas || {};
+        Object.keys(otras).forEach(function(t){
+            planillas[t] = {clients: otras[t].clients||[], finalists: otras[t].finalists||[]};
+        });
+        planillas[s.tournamentType] = {clients: s.clients||[], finalists: s.finalists||[]};
+        return {
+            tournamentType: s.tournamentType,
+            tournamentViewState: s.tournamentViewState||'classification',
+            date: s.date||'', director: s.director||'', endTime: s.endTime||'',
+            prizePool: String(s.prizePool||'0'), rouletteBallCount: String(s.rouletteBallCount||'3'),
+            chips: s.chips||[], prizes: s.prizes||{}, limits: s.limits||{},
+            planillas: planillas
+        };
+    }
+
+    function estadoLocal() {
+        var p = buildPayload(null);
+        var base = syncLeer('sync_base');
+        var conocidas = (base && base.estado && base.estado.planillas) || {};
+        p.otrasPlanillas = {};
+        Object.keys(TOURNAMENTS).forEach(function(t){
+            if (t === p.tournamentType) return;
+            var c = getClientesTorneo(t), f = getFinalists(t);
+            if (c.length || f.length || conocidas[t]) p.otrasPlanillas[t] = {clients:c, finalists:f};
+        });
+        return normalizarEstado(p);
+    }
+
+    // Combina dos valores a partir de su versión común anterior.
+    // Sin versión común (conBase=false) gana el que tenga datos.
+    function combinarValor(b, l, r, conBase) {
+        if (syncIgual(l, r)) return r;
+        if (!conBase) return syncVacio(r) ? l : r;
+        return syncIgual(l, b) ? r : l;
+    }
+    function combinarCampos(b, l, r, conBase) {
+        var out = {};
+        b = b||{};
+        Object.keys(Object.assign({}, r, l)).forEach(function(k){
+            var v = combinarValor(b[k], l[k], r[k], conBase);
+            if (v !== undefined) out[k] = v;
+        });
+        return out;
+    }
+
+    function clavesDeLista(lista) {
+        var usadas = {};
+        return lista.map(function(it){
+            var k = it.id ? 'id:'+it.id : it.isTableBreak ? 'mesa:'+it.tableNumber : 'rut:'+it.rut;
+            usadas[k] = (usadas[k]||0)+1;
+            return usadas[k] > 1 ? k+'#'+usadas[k] : k;
+        });
+    }
+
+    // Combina participantes: se conservan los agregados de ambos lados, se respetan las
+    // eliminaciones, y los puntajes se unen casilla por casilla.
+    function combinarLista(b, l, r, conBase) {
+        var kb = clavesDeLista(b), kl = clavesDeLista(l), kr = clavesDeLista(r);
+        var mb = {}, ml = {}, mr = {};
+        kb.forEach(function(k,i){mb[k]=b[i];}); kl.forEach(function(k,i){ml[k]=l[i];}); kr.forEach(function(k,i){mr[k]=r[i];});
+        var queda = function(k) {
+            if (ml[k] && mr[k]) return true;
+            return !(conBase && mb[k]); // está en un solo lado: si ya existía, el otro lo eliminó
+        };
+        var enAmbas = function(ks, m){ return ks.filter(function(k){return m[k];}); };
+        var reordenadoAqui = conBase && enAmbas(kb, ml).join('|') !== enAmbas(kl, mb).join('|');
+        var principal = reordenadoAqui ? kl : kr, otra = reordenadoAqui ? kr : kl;
+        var orden = principal.filter(queda);
+        otra.forEach(function(k, i) {
+            if (orden.indexOf(k) >= 0 || !queda(k)) return;
+            var alFinal = !otra.slice(i+1).some(function(x){return orden.indexOf(x) >= 0;});
+            if (alFinal) { orden.push(k); return; }
+            var pos = 0;
+            for (var j = i-1; j >= 0; j--) {
+                var p = orden.indexOf(otra[j]);
+                if (p >= 0) { pos = p+1; break; }
+            }
+            orden.splice(pos, 0, k);
+        });
+        return orden.map(function(k){
+            return ml[k] && mr[k] ? combinarCampos(mb[k], ml[k], mr[k], conBase && !!mb[k]) : (ml[k]||mr[k]);
+        });
+    }
+
+    // base: versión común; pendiente: hay cambios locales sin subir;
+    // aCiegas: la nube fue pisada por una página antigua que no combina.
+    function combinarEstados(base, local, remoto, pendiente, aCiegas) {
+        var res = {rescatado:false}, out = {};
+        SYNC_CAMPOS.forEach(function(k){
+            if (aCiegas) out[k] = (k==='tournamentType'||k==='tournamentViewState') ? local[k] : combinarValor(null, local[k], remoto[k], false);
+            else out[k] = pendiente ? combinarValor(base[k], local[k], remoto[k], true) : remoto[k];
+        });
+        ['prizes','limits'].forEach(function(k){
+            out[k] = aCiegas ? combinarCampos(null, local[k], remoto[k], false)
+                   : pendiente ? combinarCampos(base[k], local[k], remoto[k], true) : remoto[k];
+        });
+        out.planillas = {};
+        Object.keys(Object.assign({}, local.planillas, remoto.planillas)).forEach(function(t){
+            var l = local.planillas[t], r = remoto.planillas[t], b = base.planillas[t];
+            if (!r) { out.planillas[t] = l; return; } // la nube no sabe de esta planilla: se conserva
+            l = l || {clients:[], finalists:[]};
+            var conBase = !!b && !aCiegas;
+            b = b || {clients:[], finalists:[]};
+            out.planillas[t] = {
+                clients:   combinarLista(b.clients,   l.clients,   r.clients,   conBase),
+                finalists: combinarLista(b.finalists, l.finalists, r.finalists, conBase)
+            };
+            if (!conBase && !syncIgual(out.planillas[t], r)) res.rescatado = true;
+        });
+        if (!out.planillas[out.tournamentType]) out.planillas[out.tournamentType] = {clients:[], finalists:[]};
+        if (aCiegas) res.rescatado = true;
+        res.estado = out;
+        return res;
+    }
+
+    // Escribe un estado combinado en este dispositivo y refresca la pantalla
+    function aplicarEstado(e) {
+        var raw = Storage.prototype.setItem;
+        Object.keys(e.planillas).forEach(function(t){
+            raw.call(localStorage, 'clientes_'+t,   JSON.stringify(e.planillas[t].clients));
+            raw.call(localStorage, 'finalistas_'+t, JSON.stringify(e.planillas[t].finalists));
+        });
+        applyRemoteState(Object.assign({}, e, e.planillas[e.tournamentType]));
+    }
+
+    // No tocar la tabla mientras alguien escribe un puntaje, arrastra una fila o tiene abierta una edición
+    function editandoTabla() {
+        var a = document.activeElement;
+        if (a && a.tagName === 'INPUT' && a.type !== 'checkbox' && a.closest('#clientTable, #finalistTable') && a.value !== a.defaultValue) return true;
+        if (document.querySelector('#clientTable .sortable-chosen')) return true;
+        return ['editModal','colorModal'].some(function(id){
+            var m = document.getElementById(id);
+            return m && m.style.display === 'flex';
+        });
+    }
+    document.addEventListener('change', function(ev) { // puntaje ya guardado: deja de contar como "en edición"
+        var t = ev.target;
+        if (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.closest('#clientTable, #finalistTable')) t.defaultValue = t.value;
+    });
+
+    function conLimite(promesa, ms) {
+        return Promise.race([promesa, new Promise(function(_, no){ setTimeout(function(){ no(new Error('Sin respuesta')); }, ms); })]);
+    }
+
+    function torneoBloqueadoParaMi() {
+        return TOURNAMENT_LOCKED && (SYNC_ROLE !== 'supervisor' || !SESSION_KEY);
+    }
+
+    // Se llama después de cada cambio hecho en este dispositivo
     function schedulePush(actionInfo) {
-        if (TOURNAMENT_LOCKED) {
-            var myHash2    = simpleHash(SESSION_KEY || '');
-            var masterHash2 = simpleHash('CarlosPN2024');
-            if (SYNC_ROLE !== 'supervisor' || !SESSION_KEY) {
-                syncLog('PUSH bloqueado — torneo cerrado','#ef4444');
-                return;
-            }
-        }
+        if (syncAplicando) return; // el cambio viene de la nube, no de aquí
         if (SYNC_ROLE !== 'supervisor' && SYNC_ROLE !== 'operador') return;
+        if (torneoBloqueadoParaMi()) {
+            syncLog('PUSH bloqueado — torneo cerrado','#ef4444');
+            return;
+        }
+        marcarPendiente(); // queda en disco: si no hay red o se cierra la página, se sube después
+        if (actionInfo) syncAccion = actionInfo;
         clearTimeout(syncPushTimer);
-        syncPushTimer = setTimeout(async function() {
-            syncPushTimer = null;
-            try {
-                setSyncIndicator('push','Guardando...');
-                var payload = buildPayload(actionInfo);
-                if (SYNC_ROLE === 'supervisor' && SESSION_KEY) {
-                    payload.sessionKey = SESSION_KEY;
-                }
-                var result = await gasWrite('syncPush', payload);
-                if (result && result.timestamp) {
-                    lastPushTime = Date.now();
-                    lastSyncTimestamp = result.timestamp;
-                    setSyncIndicator('ok','✓ '+result.timestamp.slice(11,16));
-                }
-            } catch(err) {
-                setSyncIndicator('err','Sin red');
+        syncPushTimer = setTimeout(function() { syncPushTimer = null; doPull(); }, 800);
+    }
+
+    async function subirEstado(estado, remoto, versionRemota, historialRemoto) {
+        var marca = localStorage.getItem('sync_pendiente');
+        var accion = syncAccion;
+        var actual = estado.planillas[estado.tournamentType];
+        var payload = Object.assign({}, estado, actual, {
+            pushedBy: SYNC_ROLE, pushedAt: Date.now(), pushId: nuevoIdSync(),
+            historial: versionRemota ? historialRemoto.concat(versionRemota).slice(-30) : [],
+            otrasPlanillas: {}
+        });
+        delete payload.planillas;
+        if (accion) payload.lastAction = accion;
+        // Las planillas de los otros torneos viajan también, mientras quepan en la celda
+        var largo = JSON.stringify(payload).length;
+        Object.keys(estado.planillas).forEach(function(t){
+            if (t === estado.tournamentType) return;
+            var l = JSON.stringify(estado.planillas[t]).length + t.length + 5;
+            if (largo + l > SYNC_MAX_CHARS) return;
+            largo += l;
+            payload.otrasPlanillas[t] = estado.planillas[t];
+        });
+        var subido = normalizarEstado(payload);
+        var envio = Object.assign({}, payload);
+        if (SYNC_ROLE === 'supervisor' && SESSION_KEY) envio.sessionKey = SESSION_KEY;
+
+        setSyncIndicator('push','Guardando...');
+        await conLimite(gasWrite('syncPush', envio), 30000);
+
+        syncGuardar('sync_previa', versionRemota ? {version:versionRemota, estado:remoto} : null);
+        syncGuardar('sync_base', {version:payload.pushId, historial:payload.historial, estado:subido, mia:true});
+        syncVersionMostrada = payload.pushId;
+        if (syncAccion === accion) syncAccion = null;
+        // Si se editó algo mientras subía, sigue pendiente y se sube en la próxima vuelta
+        if (localStorage.getItem('sync_pendiente') === marca) localStorage.removeItem('sync_pendiente');
+        setSyncIndicator('ok','✓ '+new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}));
+    }
+
+    async function sincronizar() {
+        var resp = await conLimite(fetch(SCRIPT_URL + '?action=syncPull&nocache=' + Date.now(), {redirect:'follow', cache:'no-cache'}), 20000);
+        var result = JSON.parse(await conLimite(resp.text(), 20000));
+        if (result.status !== 'success' || !result.data) throw new Error(result.message || 'Respuesta inválida');
+        var d = result.data;
+        if (d.session) procesarSesionEnPull(d.session);
+        if (editandoTabla()) return; // empezó a escribir mientras bajaba: se reintenta en la próxima vuelta
+
+        var puedeSubir = (SYNC_ROLE === 'supervisor' || SYNC_ROLE === 'operador') && !torneoBloqueadoParaMi();
+        if (d.empty || !d.state || !d.state.tournamentType) {
+            if (puedeSubir) await subirEstado(estadoLocal(), null, '', []);
+            else setSyncIndicator('pull','Esperando...');
+            return;
+        }
+
+        var version   = String(d.state.pushId || d.state.pushedAt || d.timestamp);
+        var historial = d.state.historial || [];
+        var base      = syncLeer('sync_base') || {version:'', historial:[], estado:estadoLocal(), mia:false};
+        var pendiente = hayPendiente();
+
+        if (!pendiente && version === base.version) {
+            if (syncVersionMostrada !== version) { // otra pestaña de este navegador ya lo aplicó
+                aplicarEstado(estadoLocal());
+                syncVersionMostrada = version;
             }
-        }, 800);
+            setSyncIndicator('ok','✓ En línea');
+            return;
+        }
+
+        var remoto = normalizarEstado(d.state);
+        var local  = estadoLocal();
+        var comun  = base.estado;
+        // ¿Dos dispositivos subieron a la vez y el otro pisó lo mío? Se vuelve al punto común y se combina
+        var previa = syncLeer('sync_previa');
+        if (base.mia && previa && version !== base.version && historial.indexOf(base.version) < 0 && historial.indexOf(previa.version) >= 0) {
+            comun = previa.estado;
+            pendiente = true;
+            marcarPendiente();
+            syncLog('Subida simultánea detectada: combinando','#e9c400');
+        }
+        var aCiegas = !!(base.historial && base.historial.length) && !d.state.historial;
+        var res = combinarEstados(comun, local, remoto, pendiente, aCiegas);
+
+        if (!syncIgual(res.estado, local)) aplicarEstado(res.estado);
+        syncVersionMostrada = version;
+        if (d.lastAction && version !== base.version && version !== lastNotifiedTimestamp) {
+            lastNotifiedTimestamp = version;
+            addSyncNotification(d.lastAction);
+        }
+
+        if (res.rescatado && !pendiente && puedeSubir) { pendiente = true; marcarPendiente(); }
+        if (pendiente && puedeSubir) {
+            await subirEstado(res.estado, remoto, version, historial);
+        } else {
+            syncGuardar('sync_base', {version:version, historial:historial, estado:remoto, mia:false});
+            setSyncIndicator('ok','↓ Recibido');
+        }
     }
 
     async function doPull() {
-        if (syncPushTimer !== null) return;
-        if (lastPushTime > 0 && (Date.now() - lastPushTime) < 3500) return;
+        if (syncPushTimer !== null || editandoTabla()) return;
+        if (syncEnCurso) { syncRepetir = true; return; }
+        syncEnCurso = true;
+        syncRepetir = false;
         try {
-            var url = SCRIPT_URL + '?action=syncPull&nocache=' + Date.now();
-            var resp = await fetch(url, {redirect:'follow', cache:'no-cache'});
-            var text = await resp.text();
-            var result = JSON.parse(text);
-            if (result.status !== 'success' || !result.data) return;
-            var d = result.data;
-            if (d.session) procesarSesionEnPull(d.session);
-            if (d.empty) {
-                if (SYNC_ROLE === 'lectura') setSyncIndicator('pull','Esperando...');
-                return;
-            }
-            if (d.timestamp === lastSyncTimestamp) {
-                setSyncIndicator('ok', d.timestamp.slice(11,16)); return;
-            }
-            var s = d.state;
-            if (!s) return;
-            // Si el estado que llega es más viejo que nuestro último push, ignorar
-            if (s.pushedAt && lastPushTime > 0 && Number(s.pushedAt) < lastPushTime) {
-                lastSyncTimestamp = d.timestamp;
-                return;
-            }
-            lastSyncTimestamp = d.timestamp;
-            applyRemoteState(s);
-            setSyncIndicator('ok','↓ '+d.timestamp.slice(11,16));
-            if (d.lastAction && d.timestamp !== lastNotifiedTimestamp) {
-                lastNotifiedTimestamp = d.timestamp;
-                addSyncNotification(d.lastAction);
-            }
+            await sincronizar();
         } catch(err) {
-            setSyncIndicator('err','Sin conexión');
+            syncLog(String(err && err.message || err),'#ef4444');
+            setSyncIndicator('err', hayPendiente() ? 'Sin subir, reintentando...' : 'Sin conexión');
+            syncRepetir = false; // reintenta el intervalo normal
+        } finally {
+            syncEnCurso = false;
         }
+        if (syncRepetir && hayPendiente()) doPull();
     }
+
+    window.addEventListener('online', function(){ if (SYNC_ROLE !== 'off') doPull(); });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden && SYNC_ROLE !== 'off') doPull(); });
 
     function testSyncConnection() {
         syncLog('=== PRUEBA ===','#e9c400');
@@ -1980,6 +2246,10 @@
     function onScoreChanged(){ schedulePush({type:'score',description:'Puntaje actualizado',by:SYNC_ROLE,at:Date.now()}); }
     function onConfigChanged(){
         schedulePush({type:'config',description:'Configuración actualizada',by:SYNC_ROLE,at:Date.now()});
+    }
+
+    function onViewChanged(){
+        schedulePush({type:'move',description:'Cambio de vista',by:SYNC_ROLE,at:Date.now()});
     }
 
     var SESSION_KEY   = localStorage.getItem('supervisorSessionKey') || '';
@@ -2188,6 +2458,7 @@
             const data = await gasRead('getTournament', {sheetName: sheetName});
             if (data) {
                 applyRemoteState(data);
+                schedulePush({type:'config',description:'Torneo restaurado',by:SYNC_ROLE,at:Date.now()});
                 closeRecoverModal();
                 showToast("✅ Torneo restaurado correctamente.", true);
             } else {
